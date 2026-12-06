@@ -1,0 +1,52 @@
+# What the go-gemara SDK does, as a Gemara CapabilityCatalog.
+# First draft for the "Dogfooding Gemara's Onboarding" idea. Based on the go-gemara README
+# and package layout (github.com/gemaraproj/go-gemara).
+
+title: go-gemara SDK Capability Catalog
+
+metadata:
+  id: GEMARA.GOSDK.CAP
+  type: CapabilityCatalog
+  gemara-version: "1.6.0"
+  description: |
+    Capabilities of the go-gemara SDK that the threat catalog GEMARA.GOSDK.THR refers to.
+  version: 0.1.0
+  author:
+    id: bhuvan-somisetty
+    name: Bhuvan Somisetty
+    type: Human
+
+groups:
+  - id: GEMARA.GOSDK.CAPGRP01
+    title: Reading Gemara documents
+    description: |
+      How the SDK turns Gemara YAML into Go values.
+  - id: GEMARA.GOSDK.CAPGRP02
+    title: Converting and assembling documents
+    description: |
+      How the SDK turns Gemara documents into other formats or resolves them from bundles.
+
+capabilities:
+  - id: GEMARA.GOSDK.CAP01
+    title: Typed document loading
+    description: |
+      gemara.Load loads a Gemara document (for example a guidance or control catalog)
+      through a fetcher into the matching Go type.
+    group: GEMARA.GOSDK.CAPGRP01
+  - id: GEMARA.GOSDK.CAP02
+    title: Go types generated from the CUE schemas
+    description: |
+      The SDK's Go types are generated from the Gemara CUE module published in the
+      CUE Central Registry.
+    group: GEMARA.GOSDK.CAPGRP01
+  - id: GEMARA.GOSDK.CAP03
+    title: OSCAL export
+    description: |
+      The oscalexport tool converts a control catalog to an OSCAL catalog, and a guidance
+      catalog to an OSCAL catalog and profile.
+    group: GEMARA.GOSDK.CAPGRP02
+  - id: GEMARA.GOSDK.CAP04
+    title: Bundle and artifact resolution
+    description: |
+      The bundle package resolves Gemara artifacts and their imports from a bundle.
+    group: GEMARA.GOSDK.CAPGRP02

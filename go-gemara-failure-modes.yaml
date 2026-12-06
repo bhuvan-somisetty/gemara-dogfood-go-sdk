@@ -1,0 +1,75 @@
+# Ways the go-gemara SDK could fail its users, as a Gemara ThreatCatalog.
+# These are failure modes (things that could go wrong), not claims that they happen today.
+
+title: go-gemara SDK Failure Modes
+
+metadata:
+  id: GEMARA.GOSDK.THR
+  type: ThreatCatalog
+  gemara-version: "1.6.0"
+  description: Failure modes of the go-gemara SDK, linked to its capabilities.
+  version: 0.1.0
+  author:
+    id: bhuvan-somisetty
+    name: Bhuvan Somisetty
+    type: Human
+  mapping-references:
+    - id: GEMARA.GOSDK.CAP
+      title: go-gemara SDK Capability Catalog
+      version: "0.1.0"
+      url: https://github.com/gemaraproj/go-gemara
+      description: |
+        Capabilities CAP01 to CAP04 described in go-gemara-capabilities.yaml.
+
+groups:
+  - id: GEMARA.GOSDK.FAM01
+    title: Drift from the specification
+    description: |
+      The SDK stops matching the published Gemara schemas.
+  - id: GEMARA.GOSDK.FAM02
+    title: Wrong output
+    description: |
+      The SDK produces a result that differs from what the author wrote.
+
+threats:
+  - id: GEMARA.GOSDK.THR01
+    title: Go types fall behind the published schema
+    description: |
+      A new Gemara release adds or changes fields, but the generated Go types are not
+      regenerated, so valid documents fail to load or new fields are silently dropped.
+    group: GEMARA.GOSDK.FAM01
+    capabilities:
+      - reference-id: GEMARA.GOSDK.CAP
+        entries:
+          - reference-id: GEMARA.GOSDK.CAP01
+          - reference-id: GEMARA.GOSDK.CAP02
+  - id: GEMARA.GOSDK.THR02
+    title: Loading accepts a document the schema would reject
+    description: |
+      A document that fails cue vet still loads into Go types, so tools built on the SDK
+      pass invalid artifacts downstream.
+    group: GEMARA.GOSDK.FAM01
+    capabilities:
+      - reference-id: GEMARA.GOSDK.CAP
+        entries:
+          - reference-id: GEMARA.GOSDK.CAP01
+  - id: GEMARA.GOSDK.THR03
+    title: OSCAL export loses or changes content
+    description: |
+      Fields that have no OSCAL equivalent are dropped or rewritten, so an assessor reading
+      the OSCAL output sees a different catalog than the author wrote.
+    group: GEMARA.GOSDK.FAM02
+    capabilities:
+      - reference-id: GEMARA.GOSDK.CAP
+        entries:
+          - reference-id: GEMARA.GOSDK.CAP03
+  - id: GEMARA.GOSDK.THR04
+    title: Bundle resolution picks the wrong import
+    description: |
+      When two sources offer the same reference, or a source is incomplete, resolution
+      silently uses content the author did not intend.
+    group: GEMARA.GOSDK.FAM02
+    capabilities:
+      - reference-id: GEMARA.GOSDK.CAP
+        entries:
+          - reference-id: GEMARA.GOSDK.CAP04
