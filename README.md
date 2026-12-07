@@ -23,8 +23,11 @@ cue vet -c -d '#ThreatCatalog' github.com/gemaraproj/gemara@v1.6.0 go-gemara-fai
 
 Both print nothing, which means they are valid against Gemara v1.6.0.
 
-## Open question
+## Linking the two catalogs
 
 A threat catalog points at its capability catalog through a URL in `metadata.mapping-references`.
-For a capability file that sits next to the threat file, it isn't clear what that URL should be,
-so this draft points at the go-gemara repo for now.
+The Gemara spec expects that URL to be a published artifact, not a local path (local paths are fine
+while drafting). Until anyone can publish to [grc.store](https://grc.store), a file on a tagged GitHub
+release is fine for now, so the capability catalog is attached to the
+[v0.1.0 release](https://github.com/bhuvan-somisetty/gemara-dogfood-go-sdk/releases/tag/v0.1.0) and the
+threat catalog links to that file.
