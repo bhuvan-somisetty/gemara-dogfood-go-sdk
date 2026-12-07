@@ -17,9 +17,9 @@ metadata:
     - id: GEMARA.GOSDK.CAP
       title: go-gemara SDK Capability Catalog
       version: "0.1.0"
-      url: https://github.com/gemaraproj/go-gemara
+      url: https://github.com/bhuvan-somisetty/gemara-dogfood-go-sdk/releases/download/v0.1.0/go-gemara-capabilities.yaml
       description: |
-        Capabilities CAP01 to CAP04 described in go-gemara-capabilities.yaml.
+        Capabilities CAP01 to CAP04, published as a file on the v0.1.0 release of this repo.
 
 groups:
   - id: GEMARA.GOSDK.FAM01
