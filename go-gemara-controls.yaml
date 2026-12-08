@@ -1,0 +1,140 @@
+# Controls for the go-gemara SDK's failure modes, as a Gemara ControlCatalog.
+# These are proposed controls that would address each threat in go-gemara-failure-modes.yaml,
+# not an audit of what the SDK does today.
+
+title: go-gemara SDK Controls
+
+metadata:
+  id: GEMARA.GOSDK.CTL
+  type: ControlCatalog
+  gemara-version: "1.6.0"
+  description: Controls that address the go-gemara SDK failure modes, one control per threat.
+  version: 0.1.0
+  author:
+    id: bhuvan-somisetty
+    name: Bhuvan Somisetty
+    type: Human
+  mapping-references:
+    - id: GEMARA.GOSDK.THR
+      title: go-gemara SDK Failure Modes
+      version: "0.1.0"
+      url: https://github.com/bhuvan-somisetty/gemara-dogfood-go-sdk/releases/download/v0.1.0/go-gemara-failure-modes.yaml
+      description: |
+        Threats THR01 to THR04, published as a file on the v0.1.0 release of this repo.
+  applicability-groups:
+    - id: GEMARA.GOSDK.APP.CHANGE
+      title: Every change
+      description: |
+        Applies to every pull request to the SDK.
+    - id: GEMARA.GOSDK.APP.RELEASE
+      title: Every release
+      description: |
+        Applies before each SDK release and after each new Gemara release.
+
+groups:
+  - id: GEMARA.GOSDK.CF01
+    title: Stay aligned with the specification
+    description: |
+      Controls that keep the SDK matching the published Gemara schemas.
+  - id: GEMARA.GOSDK.CF02
+    title: Keep output faithful
+    description: |
+      Controls that make sure the SDK's output says what the author wrote.
+
+controls:
+  - id: GEMARA.GOSDK.CTL01
+    title: Regenerate and check Go types against the schema
+    objective: |
+      The Go types always match the Gemara schema version the SDK claims to support.
+    group: GEMARA.GOSDK.CF01
+    assessment-requirements:
+      - id: GEMARA.GOSDK.CTL01.AR01
+        text: |
+          When a new Gemara version is released, the Go types MUST be regenerated from its
+          CUE schemas and the difference reviewed before the next SDK release.
+        applicability:
+          - GEMARA.GOSDK.APP.RELEASE
+      - id: GEMARA.GOSDK.CTL01.AR02
+        text: |
+          CI MUST fail when the committed Go types differ from the types generated from the
+          pinned schema version.
+        applicability:
+          - GEMARA.GOSDK.APP.CHANGE
+        recommendation: |
+          Run the generator in CI and fail on any diff.
+    threats:
+      - reference-id: GEMARA.GOSDK.THR
+        entries:
+          - reference-id: GEMARA.GOSDK.THR01
+
+  - id: GEMARA.GOSDK.CTL02
+    title: Validate documents when loading them
+    objective: |
+      The SDK rejects every document that the Gemara schema rejects.
+    group: GEMARA.GOSDK.CF01
+    assessment-requirements:
+      - id: GEMARA.GOSDK.CTL02.AR01
+        text: |
+          Loading a document MUST apply the same validation as cue vet against the pinned
+          Gemara version and return an error for documents it rejects.
+        applicability:
+          - GEMARA.GOSDK.APP.CHANGE
+      - id: GEMARA.GOSDK.CTL02.AR02
+        text: |
+          The test suite MUST include documents that cue vet rejects and assert that loading
+          them fails.
+        applicability:
+          - GEMARA.GOSDK.APP.CHANGE
+        recommendation: |
+          Reuse the bad-* documents in the Gemara repository's test data.
+    threats:
+      - reference-id: GEMARA.GOSDK.THR
+        entries:
+          - reference-id: GEMARA.GOSDK.THR02
+
+  - id: GEMARA.GOSDK.CTL03
+    title: Test OSCAL export against reviewed output
+    objective: |
+      An assessor reading the OSCAL output sees the same catalog the author wrote, or is told
+      exactly what was left out.
+    group: GEMARA.GOSDK.CF02
+    assessment-requirements:
+      - id: GEMARA.GOSDK.CTL03.AR01
+        text: |
+          OSCAL export MUST either keep every field of the source document or report each
+          field it drops.
+        applicability:
+          - GEMARA.GOSDK.APP.CHANGE
+      - id: GEMARA.GOSDK.CTL03.AR02
+        text: |
+          CI MUST export the test catalogs to OSCAL and compare the result with reviewed
+          golden files.
+        applicability:
+          - GEMARA.GOSDK.APP.CHANGE
+    threats:
+      - reference-id: GEMARA.GOSDK.THR
+        entries:
+          - reference-id: GEMARA.GOSDK.THR03
+
+  - id: GEMARA.GOSDK.CTL04
+    title: Make bundle resolution explicit
+    objective: |
+      Resolving references never silently uses content the author did not choose.
+    group: GEMARA.GOSDK.CF02
+    assessment-requirements:
+      - id: GEMARA.GOSDK.CTL04.AR01
+        text: |
+          When two sources provide the same reference, resolution MUST fail or report which
+          source it used.
+        applicability:
+          - GEMARA.GOSDK.APP.CHANGE
+      - id: GEMARA.GOSDK.CTL04.AR02
+        text: |
+          When a referenced source is incomplete, resolution MUST return an error instead of
+          partial content.
+        applicability:
+          - GEMARA.GOSDK.APP.CHANGE
+    threats:
+      - reference-id: GEMARA.GOSDK.THR
+        entries:
+          - reference-id: GEMARA.GOSDK.THR04
