@@ -1,0 +1,199 @@
+# CI checks and pre-release steps for the go-gemara SDK, as a Gemara ControlCatalog.
+# Each control traces to a guideline in go-gemara-guidance.yaml and, where one fits, reuses an
+# OSPS Baseline requirement instead of restating it. evaluate.py checks every assessment
+# requirement against the real gemaraproj/go-gemara repository.
+
+title: go-gemara CI and Release Controls
+
+metadata:
+  id: GEMARA.GOSDK.CI
+  type: ControlCatalog
+  gemara-version: "1.6.0"
+  description: Controls checked in CI and before each release of the go-gemara SDK.
+  version: 0.1.0
+  date: "2026-12-10T00:00:00Z"
+  author:
+    id: bhuvan-somisetty
+    name: Bhuvan Somisetty
+    type: Human
+  mapping-references:
+    - id: GEMARA.GOSDK.GDN
+      title: go-gemara SDK Objectives
+      version: "0.1.0"
+      url: https://github.com/bhuvan-somisetty/gemara-dogfood-go-sdk/releases/download/v0.3.0/go-gemara-guidance.yaml
+    - id: osps-baseline
+      title: Open Source Project Security Baseline
+      version: v2026.08.28
+      url: https://github.com/ossf/security-baseline/releases/tag/v2026.08.28
+      description: |
+        OSPS Baseline is itself published as a Gemara ControlCatalog; entries below use its requirement IDs.
+  applicability-groups:
+    - id: GEMARA.GOSDK.CI.APP.CHANGE
+      title: Every change
+      description: |
+        Checked for every pull request to the main branch.
+    - id: GEMARA.GOSDK.CI.APP.RELEASE
+      title: Every release
+      description: |
+        Checked before each tagged release.
+
+groups:
+  - id: GEMARA.GOSDK.CI.G1
+    title: CI checks
+    description: |
+      Controls that hold on every change to the main branch.
+  - id: GEMARA.GOSDK.CI.G2
+    title: Pre-release steps
+    description: |
+      Controls that must hold before a release is published.
+
+controls:
+  - id: GEMARA.GOSDK.CI01
+    title: Changes reach main only through checked pull requests
+    objective: |
+      Nobody can push to, force-push or delete the main branch, and every change passes the
+      required status checks.
+    group: GEMARA.GOSDK.CI.G1
+    assessment-requirements:
+      - id: GEMARA.GOSDK.CI01.AR01
+        text: |
+          The main branch MUST require a pull request, block force pushes and block deletion.
+        applicability:
+          - GEMARA.GOSDK.CI.APP.CHANGE
+      - id: GEMARA.GOSDK.CI01.AR02
+        text: |
+          The main branch MUST require at least one automated status check to pass before merge.
+        applicability:
+          - GEMARA.GOSDK.CI.APP.CHANGE
+    guidelines:
+      - reference-id: GEMARA.GOSDK.GDN
+        entries:
+          - reference-id: GEMARA.GOSDK.GDN03
+      - reference-id: osps-baseline
+        entries:
+          - reference-id: OSPS-AC-03.01
+          - reference-id: OSPS-AC-03.02
+          - reference-id: OSPS-QA-03.01
+
+  - id: GEMARA.GOSDK.CI02
+    title: Tests and sign-off on every change
+    objective: |
+      An automated test suite runs on every pull request, and every commit is signed off.
+    group: GEMARA.GOSDK.CI.G1
+    assessment-requirements:
+      - id: GEMARA.GOSDK.CI02.AR01
+        text: |
+          A CI workflow triggered by pull requests MUST run the Go test suite.
+        applicability:
+          - GEMARA.GOSDK.CI.APP.CHANGE
+      - id: GEMARA.GOSDK.CI02.AR02
+        text: |
+          A DCO sign-off check MUST be a required status check on the main branch.
+        applicability:
+          - GEMARA.GOSDK.CI.APP.CHANGE
+    guidelines:
+      - reference-id: GEMARA.GOSDK.GDN
+        entries:
+          - reference-id: GEMARA.GOSDK.GDN04
+      - reference-id: osps-baseline
+        entries:
+          - reference-id: OSPS-QA-06.01
+          - reference-id: OSPS-LE-01.01
+
+  - id: GEMARA.GOSDK.CI03
+    title: Workflows declare their permissions
+    objective: |
+      No workflow runs with the repository's default token permissions.
+    group: GEMARA.GOSDK.CI.G1
+    assessment-requirements:
+      - id: GEMARA.GOSDK.CI03.AR01
+        text: |
+          Every workflow MUST set permissions at the workflow level or on every job.
+        applicability:
+          - GEMARA.GOSDK.CI.APP.CHANGE
+    guidelines:
+      - reference-id: GEMARA.GOSDK.GDN
+        entries:
+          - reference-id: GEMARA.GOSDK.GDN05
+      - reference-id: osps-baseline
+        entries:
+          - reference-id: OSPS-AC-04.01
+
+  - id: GEMARA.GOSDK.CI04
+    title: Releases are identifiable and documented
+    objective: |
+      Every release has a unique semantic version and a change log.
+    group: GEMARA.GOSDK.CI.G2
+    assessment-requirements:
+      - id: GEMARA.GOSDK.CI04.AR01
+        text: |
+          The latest release MUST have a unique semantic version tag.
+        applicability:
+          - GEMARA.GOSDK.CI.APP.RELEASE
+      - id: GEMARA.GOSDK.CI04.AR02
+        text: |
+          The latest release MUST include notes describing its changes.
+        applicability:
+          - GEMARA.GOSDK.CI.APP.RELEASE
+    guidelines:
+      - reference-id: GEMARA.GOSDK.GDN
+        entries:
+          - reference-id: GEMARA.GOSDK.GDN06
+      - reference-id: osps-baseline
+        entries:
+          - reference-id: OSPS-BR-02.01
+          - reference-id: OSPS-BR-04.01
+
+  - id: GEMARA.GOSDK.CI05
+    title: Releases can be verified
+    objective: |
+      Users can check that a release came from the project.
+    group: GEMARA.GOSDK.CI.G2
+    assessment-requirements:
+      - id: GEMARA.GOSDK.CI05.AR01
+        text: |
+          The latest release MUST be a signed tag, or carry a signature or signed manifest of its assets.
+        applicability:
+          - GEMARA.GOSDK.CI.APP.RELEASE
+        recommendation: |
+          Sign release tags, or attach a signed checksum file or provenance to each release.
+    guidelines:
+      - reference-id: GEMARA.GOSDK.GDN
+        entries:
+          - reference-id: GEMARA.GOSDK.GDN06
+      - reference-id: osps-baseline
+        entries:
+          - reference-id: OSPS-BR-06.01
+
+  - id: GEMARA.GOSDK.CI06
+    title: License, contribution guide and security contacts are published
+    objective: |
+      Users and contributors can find the license, how to contribute, and who to tell about a vulnerability.
+    group: GEMARA.GOSDK.CI.G2
+    assessment-requirements:
+      - id: GEMARA.GOSDK.CI06.AR01
+        text: |
+          The repository MUST contain a LICENSE file with an OSI-approved license.
+        applicability:
+          - GEMARA.GOSDK.CI.APP.RELEASE
+      - id: GEMARA.GOSDK.CI06.AR02
+        text: |
+          The repository MUST contain a contribution guide.
+        applicability:
+          - GEMARA.GOSDK.CI.APP.RELEASE
+      - id: GEMARA.GOSDK.CI06.AR03
+        text: |
+          A security policy with contacts MUST apply to the repository, in the repository or the
+          organization's .github repository.
+        applicability:
+          - GEMARA.GOSDK.CI.APP.RELEASE
+    guidelines:
+      - reference-id: GEMARA.GOSDK.GDN
+        entries:
+          - reference-id: GEMARA.GOSDK.GDN07
+      - reference-id: osps-baseline
+        entries:
+          - reference-id: OSPS-LE-02.01
+          - reference-id: OSPS-LE-03.01
+          - reference-id: OSPS-GV-03.01
+          - reference-id: OSPS-VM-02.01
