@@ -1,0 +1,372 @@
+# Written by evaluate.py. Do not edit by hand.
+metadata:
+  id: GEMARA.GOSDK.EVAL
+  type: EvaluationLog
+  gemara-version: 1.6.0
+  description: Evaluation of gemaraproj/go-gemara against the go-gemara CI and release controls.
+  version: '2026-12-10'
+  date: '2026-12-10T04:06:53Z'
+  author:
+    id: evaluate-py
+    name: evaluate.py
+    type: Software
+    uri: https://github.com/bhuvan-somisetty/gemara-dogfood-go-sdk/blob/main/evaluate.py
+  mapping-references:
+  - id: GEMARA.GOSDK.CI
+    title: go-gemara CI and Release Controls
+    version: 0.1.0
+    url: https://github.com/bhuvan-somisetty/gemara-dogfood-go-sdk/releases/download/v0.3.0/go-gemara-ci-controls.yaml
+  - id: GEMARA.GOSDK.POL
+    title: go-gemara SDK Delivery Policy
+    version: 0.1.0
+    url: https://github.com/bhuvan-somisetty/gemara-dogfood-go-sdk/releases/download/v0.3.0/go-gemara-policy.yaml
+target:
+  id: gemaraproj/go-gemara
+  name: go-gemara
+  type: Software
+  version: 3ef3eef13de6d2a2ebd5c4a24bb95cb88f1c668a
+  uri: https://github.com/gemaraproj/go-gemara
+  environment: main branch
+result: Failed
+evaluations:
+- name: Changes reach main only through checked pull requests
+  result: Passed
+  message: All 2 requirements passed
+  control:
+    reference-id: GEMARA.GOSDK.CI
+    entry-id: GEMARA.GOSDK.CI01
+  assessment-logs:
+  - requirement:
+      reference-id: GEMARA.GOSDK.CI
+      entry-id: GEMARA.GOSDK.CI01.AR01
+    plan:
+      reference-id: GEMARA.GOSDK.POL
+      entry-id: GEMARA.GOSDK.POL.AP01
+    description: Pull requests required, no force push or deletion
+    result: Passed
+    message: main requires pull requests and blocks force pushes and deletion
+    applicability: &id001
+    - GEMARA.GOSDK.CI.APP.CHANGE
+    steps:
+    - Read the repository rules that apply to main
+    - Look for pull_request, non_fast_forward and deletion rules
+    steps-executed: 2
+    start: '2026-12-10T04:06:48Z'
+    end: '2026-12-10T04:06:48Z'
+    confidence-level: High
+    evidence:
+    - id: EV-CI01-1
+      type: GitHub REST API response
+      collected-at: '2026-12-10T04:06:48Z'
+      payload:
+        rule-types:
+        - commit_message_pattern
+        - deletion
+        - non_fast_forward
+        - pull_request
+        - required_status_checks
+      description: Rule types active on main
+  - requirement:
+      reference-id: GEMARA.GOSDK.CI
+      entry-id: GEMARA.GOSDK.CI01.AR02
+    plan:
+      reference-id: GEMARA.GOSDK.POL
+      entry-id: GEMARA.GOSDK.POL.AP02
+    description: Status checks required before merge
+    result: Passed
+    message: 'Required checks: DCO, CI'
+    applicability: *id001
+    steps:
+    - Read the required_status_checks rule on main
+    steps-executed: 1
+    start: '2026-12-10T04:06:48Z'
+    end: '2026-12-10T04:06:48Z'
+    confidence-level: High
+    evidence:
+    - id: EV-CI01-2
+      type: GitHub REST API response
+      collected-at: '2026-12-10T04:06:48Z'
+      payload:
+        required-status-checks: &id002
+        - DCO
+        - CI
+      description: Required status checks on main
+- name: Tests and sign-off on every change
+  result: Passed
+  message: All 2 requirements passed
+  control:
+    reference-id: GEMARA.GOSDK.CI
+    entry-id: GEMARA.GOSDK.CI02
+  assessment-logs:
+  - requirement:
+      reference-id: GEMARA.GOSDK.CI
+      entry-id: GEMARA.GOSDK.CI02.AR01
+    plan:
+      reference-id: GEMARA.GOSDK.POL
+      entry-id: GEMARA.GOSDK.POL.AP03
+    description: Go tests run on pull requests
+    result: Passed
+    message: Tests run on pull requests in ci.yml
+    applicability: *id001
+    steps:
+    - Read every workflow
+    - Find one triggered by pull_request that runs the Go test suite
+    steps-executed: 2
+    start: '2026-12-10T04:06:48Z'
+    end: '2026-12-10T04:06:48Z'
+    confidence-level: High
+    evidence:
+    - id: EV-CI02-1
+      type: GitHub REST API response
+      collected-at: '2026-12-10T04:06:48Z'
+      payload:
+        workflows:
+        - auto-labeler.yml
+        - baseline-scanner.yml
+        - ci.yml
+        - lint.yml
+        - oscal-test.yml
+        - release.yml
+        - stale.yaml
+        pull-request-test-workflows:
+        - ci.yml
+      description: Workflows and the ones that test pull requests
+  - requirement:
+      reference-id: GEMARA.GOSDK.CI
+      entry-id: GEMARA.GOSDK.CI02.AR02
+    plan:
+      reference-id: GEMARA.GOSDK.POL
+      entry-id: GEMARA.GOSDK.POL.AP04
+    description: DCO is a required check
+    result: Passed
+    message: DCO is a required status check
+    applicability: *id001
+    steps:
+    - Read the required status checks on main
+    - Look for a DCO check
+    steps-executed: 2
+    start: '2026-12-10T04:06:48Z'
+    end: '2026-12-10T04:06:48Z'
+    confidence-level: High
+    evidence:
+    - id: EV-CI02-2
+      type: GitHub REST API response
+      collected-at: '2026-12-10T04:06:48Z'
+      payload:
+        required-status-checks: *id002
+      description: Required status checks on main
+- name: Workflows declare their permissions
+  result: Passed
+  message: All 1 requirements passed
+  control:
+    reference-id: GEMARA.GOSDK.CI
+    entry-id: GEMARA.GOSDK.CI03
+  assessment-logs:
+  - requirement:
+      reference-id: GEMARA.GOSDK.CI
+      entry-id: GEMARA.GOSDK.CI03.AR01
+    plan:
+      reference-id: GEMARA.GOSDK.POL
+      entry-id: GEMARA.GOSDK.POL.AP05
+    description: Every workflow sets permissions
+    result: Passed
+    message: All 7 workflows declare permissions
+    applicability: *id001
+    steps:
+    - Read every workflow
+    - Check for permissions at workflow level or on every job
+    steps-executed: 2
+    start: '2026-12-10T04:06:48Z'
+    end: '2026-12-10T04:06:48Z'
+    confidence-level: High
+    evidence:
+    - id: EV-CI03-1
+      type: GitHub REST API response
+      collected-at: '2026-12-10T04:06:48Z'
+      payload:
+        workflows:
+        - auto-labeler.yml
+        - baseline-scanner.yml
+        - ci.yml
+        - lint.yml
+        - oscal-test.yml
+        - release.yml
+        - stale.yaml
+        without-permissions: []
+      description: Workflows that leave token permissions at the default
+- name: Releases are identifiable and documented
+  result: Passed
+  message: All 2 requirements passed
+  control:
+    reference-id: GEMARA.GOSDK.CI
+    entry-id: GEMARA.GOSDK.CI04
+  assessment-logs:
+  - requirement:
+      reference-id: GEMARA.GOSDK.CI
+      entry-id: GEMARA.GOSDK.CI04.AR01
+    plan:
+      reference-id: GEMARA.GOSDK.POL
+      entry-id: GEMARA.GOSDK.POL.AP06
+    description: Latest release has a semantic version
+    result: Passed
+    message: Latest release v0.13.0 has a semantic version tag
+    applicability: &id003
+    - GEMARA.GOSDK.CI.APP.RELEASE
+    steps:
+    - Read the latest release
+    - Check its tag is a semantic version
+    steps-executed: 2
+    start: '2026-12-10T04:06:48Z'
+    end: '2026-12-10T04:06:48Z'
+    confidence-level: High
+    evidence:
+    - id: EV-CI04-1
+      type: GitHub REST API response
+      collected-at: '2026-12-10T04:06:48Z'
+      payload:
+        tag: v0.13.0
+        url: https://github.com/gemaraproj/go-gemara/releases/tag/v0.13.0
+      description: Latest release
+  - requirement:
+      reference-id: GEMARA.GOSDK.CI
+      entry-id: GEMARA.GOSDK.CI04.AR02
+    plan:
+      reference-id: GEMARA.GOSDK.POL
+      entry-id: GEMARA.GOSDK.POL.AP07
+    description: Latest release has notes
+    result: Passed
+    message: The latest release has change notes
+    applicability: *id003
+    steps:
+    - Read the latest release notes
+    steps-executed: 1
+    start: '2026-12-10T04:06:48Z'
+    end: '2026-12-10T04:06:48Z'
+    confidence-level: High
+    evidence:
+    - id: EV-CI04-2
+      type: GitHub REST API response
+      collected-at: '2026-12-10T04:06:48Z'
+      payload:
+        tag: v0.13.0
+        notes-length: 1013
+      description: Length of the latest release notes
+- name: Releases can be verified
+  result: Failed
+  message: 'Failed: GEMARA.GOSDK.CI05.AR01'
+  control:
+    reference-id: GEMARA.GOSDK.CI
+    entry-id: GEMARA.GOSDK.CI05
+  assessment-logs:
+  - requirement:
+      reference-id: GEMARA.GOSDK.CI
+      entry-id: GEMARA.GOSDK.CI05.AR01
+    plan:
+      reference-id: GEMARA.GOSDK.POL
+      entry-id: GEMARA.GOSDK.POL.AP08
+    description: Latest release is signed
+    result: Failed
+    message: v0.13.0 is a lightweight tag with no signature or signed manifest
+    applicability: *id003
+    steps:
+    - Read the latest release tag object
+    - Check for a verified tag signature
+    - Look for signature or provenance assets
+    steps-executed: 3
+    start: '2026-12-10T04:06:48Z'
+    end: '2026-12-10T04:06:48Z'
+    confidence-level: High
+    evidence:
+    - id: EV-CI05-1
+      type: GitHub REST API response
+      collected-at: '2026-12-10T04:06:48Z'
+      payload:
+        tag: v0.13.0
+        tag-object-type: commit
+        tag-signature-verified: false
+        assets: []
+        signature-assets: []
+      description: Signature state of the latest release
+- name: License, contribution guide and security contacts are published
+  result: Passed
+  message: All 3 requirements passed
+  control:
+    reference-id: GEMARA.GOSDK.CI
+    entry-id: GEMARA.GOSDK.CI06
+  assessment-logs:
+  - requirement:
+      reference-id: GEMARA.GOSDK.CI
+      entry-id: GEMARA.GOSDK.CI06.AR01
+    plan:
+      reference-id: GEMARA.GOSDK.POL
+      entry-id: GEMARA.GOSDK.POL.AP09
+    description: OSI license file
+    result: Passed
+    message: Apache-2.0 in LICENSE
+    applicability: *id003
+    steps:
+    - Read the detected license
+    - Look for a LICENSE or COPYING file
+    steps-executed: 2
+    start: '2026-12-10T04:06:48Z'
+    end: '2026-12-10T04:06:50Z'
+    confidence-level: High
+    evidence:
+    - id: EV-CI06-1
+      type: GitHub REST API response
+      collected-at: '2026-12-10T04:06:50Z'
+      payload:
+        spdx: Apache-2.0
+        files:
+        - LICENSE
+      description: License detection
+  - requirement:
+      reference-id: GEMARA.GOSDK.CI
+      entry-id: GEMARA.GOSDK.CI06.AR02
+    plan:
+      reference-id: GEMARA.GOSDK.POL
+      entry-id: GEMARA.GOSDK.POL.AP10
+    description: Contribution guide
+    result: Passed
+    message: Found CONTRIBUTING.md
+    applicability: *id003
+    steps:
+    - Look for a contribution guide
+    steps-executed: 1
+    start: '2026-12-10T04:06:50Z'
+    end: '2026-12-10T04:06:51Z'
+    confidence-level: High
+    evidence:
+    - id: EV-CI06-2
+      type: GitHub REST API response
+      collected-at: '2026-12-10T04:06:51Z'
+      payload:
+        files:
+        - CONTRIBUTING.md
+      description: Contribution guide files
+  - requirement:
+      reference-id: GEMARA.GOSDK.CI
+      entry-id: GEMARA.GOSDK.CI06.AR03
+    plan:
+      reference-id: GEMARA.GOSDK.POL
+      entry-id: GEMARA.GOSDK.POL.AP11
+    description: Security policy with contacts
+    result: Passed
+    message: No SECURITY.md in the repository; the organization policy gemaraproj/.github/SECURITY.md applies
+    applicability: *id003
+    steps:
+    - Look for SECURITY.md in the repository
+    - Look for SECURITY.md in the organization .github repository
+    steps-executed: 2
+    start: '2026-12-10T04:06:51Z'
+    end: '2026-12-10T04:06:53Z'
+    confidence-level: High
+    evidence:
+    - id: EV-CI06-3
+      type: GitHub REST API response
+      collected-at: '2026-12-10T04:06:53Z'
+      payload:
+        repository: []
+        organization:
+        - gemaraproj/.github/SECURITY.md
+      description: Security policy files
