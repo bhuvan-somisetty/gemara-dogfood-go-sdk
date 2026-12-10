@@ -1,0 +1,134 @@
+# One pre-release audit of the go-gemara SDK, as a Gemara AuditLog.
+# It reviews the evaluation log written by evaluate.py on 2026-12-10 against the policy and the
+# control catalog, and turns the results into strengths, gaps and observations.
+
+metadata:
+  id: GEMARA.GOSDK.AUD
+  type: AuditLog
+  gemara-version: "1.6.0"
+  description: Pre-release audit of gemaraproj/go-gemara at v0.13.0 against the go-gemara delivery policy.
+  version: 0.1.0
+  date: "2026-12-10T00:00:00Z"
+  draft: true
+  author:
+    id: bhuvan-somisetty
+    name: Bhuvan Somisetty
+    type: Human
+  mapping-references:
+    - id: GEMARA.GOSDK.POL
+      title: go-gemara SDK Delivery Policy
+      version: "0.1.0"
+      url: https://github.com/bhuvan-somisetty/gemara-dogfood-go-sdk/releases/download/v0.3.0/go-gemara-policy.yaml
+    - id: GEMARA.GOSDK.CI
+      title: go-gemara CI and Release Controls
+      version: "0.1.0"
+      url: https://github.com/bhuvan-somisetty/gemara-dogfood-go-sdk/releases/download/v0.3.0/go-gemara-ci-controls.yaml
+    - id: GEMARA.GOSDK.EVAL
+      title: go-gemara evaluation log
+      version: "2026-12-10"
+      url: https://github.com/bhuvan-somisetty/gemara-dogfood-go-sdk/releases/download/v0.3.0/evaluation-log.yaml
+
+target:
+  id: gemaraproj/go-gemara
+  name: go-gemara
+  type: Software
+  version: v0.13.0
+  uri: https://github.com/gemaraproj/go-gemara
+
+owner:
+  responsible:
+    - name: Bhuvan Somisetty
+      social: https://github.com/bhuvan-somisetty
+  accountable:
+    - name: go-gemara maintainers
+      affiliation: Gemara project
+
+summary: |
+  Ten of the eleven assessment requirements pass. The main branch is well protected, every change
+  is tested and signed off, every workflow declares its permissions, and the latest release is
+  versioned and documented. The one gap is release verification: v0.13.0 is a lightweight tag with
+  no signature or signed manifest, so users cannot check that it came from the project.
+
+criteria:
+  - reference-id: GEMARA.GOSDK.POL
+  - reference-id: GEMARA.GOSDK.CI
+
+results:
+  - id: GEMARA.GOSDK.AUD.R01
+    title: Main branch changes are gated
+    type: Strength
+    description: |
+      main requires a pull request, blocks force pushes and deletion, and requires the DCO and CI checks.
+    criteria-reference:
+      reference-id: GEMARA.GOSDK.CI
+      entries:
+        - reference-id: GEMARA.GOSDK.CI01
+        - reference-id: GEMARA.GOSDK.CI02
+    evidence:
+      - id: GEMARA.GOSDK.AUD.E01
+        type: EvaluationLog
+        collected-at: "2026-12-10T00:00:00Z"
+        source:
+          reference-id: GEMARA.GOSDK.EVAL
+          entry-id: GEMARA.GOSDK.CI01.AR01
+
+  - id: GEMARA.GOSDK.AUD.R02
+    title: CI runs with declared permissions
+    type: Strength
+    description: |
+      All seven workflows set token permissions at the workflow or job level.
+    criteria-reference:
+      reference-id: GEMARA.GOSDK.CI
+      entries:
+        - reference-id: GEMARA.GOSDK.CI03
+    evidence:
+      - id: GEMARA.GOSDK.AUD.E02
+        type: EvaluationLog
+        collected-at: "2026-12-10T00:00:00Z"
+        source:
+          reference-id: GEMARA.GOSDK.EVAL
+          entry-id: GEMARA.GOSDK.CI03.AR01
+
+  - id: GEMARA.GOSDK.AUD.R03
+    title: Releases are not signed
+    type: Gap
+    description: |
+      v0.13.0 is a lightweight tag with no release assets, so there is no tag signature, signature
+      file or signed checksum manifest. This misses OSPS-BR-06.01.
+    criteria-reference:
+      reference-id: GEMARA.GOSDK.CI
+      entries:
+        - reference-id: GEMARA.GOSDK.CI05
+    evidence:
+      - id: GEMARA.GOSDK.AUD.E03
+        type: EvaluationLog
+        collected-at: "2026-12-10T00:00:00Z"
+        source:
+          reference-id: GEMARA.GOSDK.EVAL
+          entry-id: GEMARA.GOSDK.CI05.AR01
+    recommendations:
+      - text: |
+          Create release tags as signed annotated tags, or attach a signed checksum file or build
+          provenance to each GitHub release from the release workflow.
+        required: true
+
+  - id: GEMARA.GOSDK.AUD.R04
+    title: Security contacts live at the organization level
+    type: Observation
+    description: |
+      go-gemara has no SECURITY.md of its own; the organization policy in gemaraproj/.github applies.
+      That meets OSPS-VM-02.01, but readers of the repository have to know where to look.
+    criteria-reference:
+      reference-id: GEMARA.GOSDK.CI
+      entries:
+        - reference-id: GEMARA.GOSDK.CI06
+    evidence:
+      - id: GEMARA.GOSDK.AUD.E04
+        type: EvaluationLog
+        collected-at: "2026-12-10T00:00:00Z"
+        source:
+          reference-id: GEMARA.GOSDK.EVAL
+          entry-id: GEMARA.GOSDK.CI06.AR03
+    recommendations:
+      - text: |
+          Link the organization security policy from the README or security-insights.yml.
