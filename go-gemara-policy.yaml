@@ -1,0 +1,124 @@
+# The policy that adopts go-gemara-ci-controls.yaml for the go-gemara SDK, as a Gemara Policy.
+# It says what is in scope, who is responsible, and how each requirement is evaluated.
+
+title: go-gemara SDK Delivery Policy
+
+metadata:
+  id: GEMARA.GOSDK.POL
+  type: Policy
+  gemara-version: "1.6.0"
+  description: Adopts the go-gemara CI and release controls and sets how they are evaluated.
+  version: 0.1.0
+  date: "2026-12-10T00:00:00Z"
+  draft: true
+  author:
+    id: bhuvan-somisetty
+    name: Bhuvan Somisetty
+    type: Human
+  mapping-references:
+    - id: GEMARA.GOSDK.CI
+      title: go-gemara CI and Release Controls
+      version: "0.1.0"
+      url: https://github.com/bhuvan-somisetty/gemara-dogfood-go-sdk/releases/download/v0.3.0/go-gemara-ci-controls.yaml
+    - id: GEMARA.GOSDK.GDN
+      title: go-gemara SDK Objectives
+      version: "0.1.0"
+      url: https://github.com/bhuvan-somisetty/gemara-dogfood-go-sdk/releases/download/v0.3.0/go-gemara-guidance.yaml
+
+contacts:
+  responsible:
+    - name: Bhuvan Somisetty
+      social: https://github.com/bhuvan-somisetty
+  accountable:
+    - name: go-gemara maintainers
+      affiliation: Gemara project
+
+scope:
+  in:
+    technologies:
+      - Go
+      - GitHub Actions
+      - GitHub repository settings
+    groups:
+      - gemaraproj/go-gemara
+
+imports:
+  guidance:
+    - reference-id: GEMARA.GOSDK.GDN
+  catalogs:
+    - reference-id: GEMARA.GOSDK.CI
+
+implementation-plan:
+  evaluation-timeline:
+    start: "2026-12-10T00:00:00Z"
+    notes: |
+      evaluate.py runs in this repo's CI every day and on every push, and writes an evaluation log.
+  enforcement-timeline:
+    start: "2026-12-10T00:00:00Z"
+    notes: |
+      Enforcement stays with the go-gemara repository rules; this policy only evaluates them.
+
+adherence:
+  evaluation-methods:
+    - id: GEMARA.GOSDK.POL.EM01
+      type: Behavioral
+      mode: Automated
+      required: true
+      description: |
+        evaluate.py reads the repository rules, workflows, files and latest release through the
+        GitHub REST API and checks each assessment requirement.
+      executor:
+        id: evaluate-py
+        name: evaluate.py
+        type: Software
+  assessment-plans:
+    - id: GEMARA.GOSDK.POL.AP01
+      requirement-id: GEMARA.GOSDK.CI01.AR01
+      frequency: daily
+      evaluation-methods: &automated
+        - id: GEMARA.GOSDK.POL.EM01
+          type: Behavioral
+          mode: Automated
+          required: true
+    - id: GEMARA.GOSDK.POL.AP02
+      requirement-id: GEMARA.GOSDK.CI01.AR02
+      frequency: daily
+      evaluation-methods: *automated
+    - id: GEMARA.GOSDK.POL.AP03
+      requirement-id: GEMARA.GOSDK.CI02.AR01
+      frequency: daily
+      evaluation-methods: *automated
+    - id: GEMARA.GOSDK.POL.AP04
+      requirement-id: GEMARA.GOSDK.CI02.AR02
+      frequency: daily
+      evaluation-methods: *automated
+    - id: GEMARA.GOSDK.POL.AP05
+      requirement-id: GEMARA.GOSDK.CI03.AR01
+      frequency: daily
+      evaluation-methods: *automated
+    - id: GEMARA.GOSDK.POL.AP06
+      requirement-id: GEMARA.GOSDK.CI04.AR01
+      frequency: before each release
+      evaluation-methods: *automated
+    - id: GEMARA.GOSDK.POL.AP07
+      requirement-id: GEMARA.GOSDK.CI04.AR02
+      frequency: before each release
+      evaluation-methods: *automated
+    - id: GEMARA.GOSDK.POL.AP08
+      requirement-id: GEMARA.GOSDK.CI05.AR01
+      frequency: before each release
+      evaluation-methods: *automated
+    - id: GEMARA.GOSDK.POL.AP09
+      requirement-id: GEMARA.GOSDK.CI06.AR01
+      frequency: before each release
+      evaluation-methods: *automated
+    - id: GEMARA.GOSDK.POL.AP10
+      requirement-id: GEMARA.GOSDK.CI06.AR02
+      frequency: before each release
+      evaluation-methods: *automated
+    - id: GEMARA.GOSDK.POL.AP11
+      requirement-id: GEMARA.GOSDK.CI06.AR03
+      frequency: before each release
+      evaluation-methods: *automated
+  non-compliance: |
+    A failed requirement is recorded in the evaluation log and raised as an issue on go-gemara.
