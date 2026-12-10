@@ -1,0 +1,93 @@
+# What the go-gemara SDK is trying to achieve, as a Gemara GuidanceCatalog.
+# This is the design step of the chain: every control in go-gemara-ci-controls.yaml
+# traces back to one of these guidelines.
+
+title: go-gemara SDK Objectives
+
+metadata:
+  id: GEMARA.GOSDK.GDN
+  type: GuidanceCatalog
+  gemara-version: "1.6.0"
+  description: The objectives the go-gemara SDK and its delivery process should meet.
+  version: 0.1.0
+  date: "2026-12-10T00:00:00Z"
+  author:
+    id: bhuvan-somisetty
+    name: Bhuvan Somisetty
+    type: Human
+
+type: Best Practice
+
+front-matter: |
+  go-gemara is the Go SDK for reading, validating and converting Gemara documents.
+  People trust it to say exactly what the Gemara schema says, so the SDK itself has to be
+  built, changed and released in a way that keeps that trust.
+
+groups:
+  - id: GEMARA.GOSDK.GDN.G1
+    title: Faithful to the specification
+    description: |
+      The SDK matches the Gemara schemas and does not change what authors wrote.
+  - id: GEMARA.GOSDK.GDN.G2
+    title: Safe to change
+    description: |
+      Changes reach the main branch only through a reviewed, tested and least-privilege path.
+  - id: GEMARA.GOSDK.GDN.G3
+    title: Safe to consume
+    description: |
+      Releases can be identified, understood and verified, and users know how to report problems.
+
+guidelines:
+  - id: GEMARA.GOSDK.GDN01
+    title: Stay aligned with the Gemara specification
+    objective: |
+      The Go types and validation always match the schema version the SDK claims to support.
+    group: GEMARA.GOSDK.GDN.G1
+    recommendations:
+      - Generate the Go types from the pinned CUE schemas and check for drift in CI.
+    rationale:
+      importance: |
+        If the SDK and the schema disagree, every tool built on the SDK silently disagrees too.
+      goals:
+        - Documents the schema rejects are also rejected by the SDK.
+
+  - id: GEMARA.GOSDK.GDN02
+    title: Keep output faithful
+    objective: |
+      Loading, converting and exporting a document never drops or changes what the author wrote.
+    group: GEMARA.GOSDK.GDN.G1
+    recommendations:
+      - Test conversions such as the OSCAL export against reviewed expected output.
+
+  - id: GEMARA.GOSDK.GDN03
+    title: Protect the main branch
+    objective: |
+      Every change to the main branch is proposed in a pull request, passes the required checks and
+      cannot be forced in or deleted.
+    group: GEMARA.GOSDK.GDN.G2
+    recommendations:
+      - Use repository rules for pull requests, required status checks and branch deletion.
+
+  - id: GEMARA.GOSDK.GDN04
+    title: Test and sign off every change
+    objective: |
+      An automated test suite runs on every pull request, and every commit carries a sign-off.
+    group: GEMARA.GOSDK.GDN.G2
+
+  - id: GEMARA.GOSDK.GDN05
+    title: Run CI with the least privilege
+    objective: |
+      Workflows declare the permissions they need instead of inheriting broad defaults.
+    group: GEMARA.GOSDK.GDN.G2
+
+  - id: GEMARA.GOSDK.GDN06
+    title: Ship releases people can identify and verify
+    objective: |
+      Each release has a unique version, a change log, and a signature or signed manifest.
+    group: GEMARA.GOSDK.GDN.G3
+
+  - id: GEMARA.GOSDK.GDN07
+    title: Make contributing and reporting clear
+    objective: |
+      The project states its license, explains how to contribute, and lists security contacts.
+    group: GEMARA.GOSDK.GDN.G3
