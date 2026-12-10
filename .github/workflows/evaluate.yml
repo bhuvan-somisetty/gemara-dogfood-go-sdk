@@ -1,0 +1,54 @@
+name: evaluate
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "30 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Evaluate go-gemara against the controls
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          pip install -r requirements.txt
+          python evaluate.py
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - name: Install CUE
+        run: go install cuelang.org/go/cmd/cue@v0.18.0
+
+      - name: Validate every artifact against Gemara v1.6.0
+        run: |
+          set -e
+          M=github.com/gemaraproj/gemara@v1.6.0
+          cue vet -c -d '#CapabilityCatalog' $M go-gemara-capabilities.yaml
+          cue vet -c -d '#ThreatCatalog' $M go-gemara-failure-modes.yaml
+          cue vet -c -d '#ControlCatalog' $M go-gemara-controls.yaml
+          cue vet -c -d '#GuidanceCatalog' $M go-gemara-guidance.yaml
+          cue vet -c -d '#ControlCatalog' $M go-gemara-ci-controls.yaml
+          cue vet -c -d '#Policy' $M go-gemara-policy.yaml
+          cue vet -c -d '#EvaluationLog' $M logs/evaluation-log.yaml
+          cue vet -c -d '#AuditLog' $M go-gemara-audit-log.yaml
+          echo "All 8 artifacts are valid"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evaluation-log
+          path: logs/evaluation-log.yaml
